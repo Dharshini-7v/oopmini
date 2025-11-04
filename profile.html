@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Report System - Profile</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <header>
+        <span>Welcome, <strong id="username">User</strong></span>
+        <nav class="menu-bar">
+            <a href="dashboard.html">📊 Dashboard</a>
+            <a href="reportEntry.html">📝 Report Entry</a>
+            <a href="profile.html" class="active">👤 Profile</a>
+            <a href="#" onclick="logout()">🚪 Logout</a>
+        </nav>
+    </header>
+    <main>
+        <div class="card">
+            <h2>User Profile</h2>
+            <div class="profile-section">
+                <div class="profile-info">
+                    <div class="profile-item">
+                        <label>Username</label>
+                        <div class="profile-value" id="profileUsername">-</div>
+                    </div>
+                    <div class="profile-item">
+                        <label>Account Type</label>
+                        <div class="profile-value">Standard User</div>
+                    </div>
+                    <div class="profile-item">
+                        <label>Total Reports Processed</label>
+                        <div class="profile-value" id="totalReports">-</div>
+                    </div>
+                    <div class="profile-item">
+                        <label>Total Students</label>
+                        <div class="profile-value" id="totalStudents">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="assets/script.js"></script>
+    <script>
+        // Load profile data
+        if (document.getElementById('profileUsername')) {
+            const username = localStorage.getItem('username');
+            if (username) {
+                document.getElementById('profileUsername').textContent = username;
+                const usernameEl = document.getElementById('username');
+                if (usernameEl) {
+                    usernameEl.textContent = username;
+                }
+            }
+            
+            // Load statistics
+            async function loadProfileStats() {
+                try {
+                    const API_BASE = 'http://localhost:4567';
+                    const [summaryResponse, studentsResponse] = await Promise.all([
+                        fetch(`${API_BASE}/summary`),
+                        fetch(`${API_BASE}/students`)
+                    ]);
+                    
+                    const summary = await summaryResponse.json();
+                    const students = await studentsResponse.json();
+                    
+                    // Count reports based on whether we have data
+                    const totalReports = summary && summary.classAverage !== undefined ? '1+' : '0';
+                    const totalStudents = students && Array.isArray(students) ? students.length : 0;
+                    
+                    document.getElementById('totalReports').textContent = totalReports;
+                    document.getElementById('totalStudents').textContent = totalStudents;
+                } catch (error) {
+                    console.error('Error loading profile stats:', error);
+                    document.getElementById('totalReports').textContent = '0';
+                    document.getElementById('totalStudents').textContent = '0';
+                }
+            }
+            
+            loadProfileStats();
+        }
+        
+        // Check authentication
+        if (!localStorage.getItem('isLoggedIn')) {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
+
